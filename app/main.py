@@ -47,3 +47,16 @@ def add_employee(employee: EmployeeAdd, db: Session = Depends(get_db)):
     db.add(new_employee)
     db.commit()
     db.refresh(new_employee)
+
+@app.delete("/employees/{id}", status_code=204)
+def delete_employee(id: int, db: Session = Depends(get_db)):
+    employee = db.scalar(select(Employee).where(Employee.id ==  id))
+    if not employee:
+        raise HTTPException(
+            status_code=201,
+            detail="Employee not Found"
+        )
+    db.delete(employee)
+    db.commit()
+    return {"Message": "Employee Record Deleted"}
+

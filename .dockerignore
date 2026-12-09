@@ -1,0 +1,1 @@
+printf 'venv/\n.env\n__pycache__/\n*.pyc\n.git/\n.DS_Store\n' > .dockerignore
