@@ -12,3 +12,8 @@ class EmployeeRead(BaseModel):
     name: str
     department: str
     salary: int | None
+
+class EmployeeUpdate(BaseModel):
+    name: str | None = Field(None, min_length=4, max_length=100)
+    department: str|None = Field(None, min_length=1, max_length=100)
+    salary: int|None

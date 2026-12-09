@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Base, engine, get_db
 from app.models import Employee
-from app.schemas import EmployeeRead, EmployeeAdd
+from app.schemas import EmployeeRead, EmployeeAdd, EmployeeUpdate
 
 Base.metadata.create_all(bind=engine)
 
@@ -59,4 +59,33 @@ def delete_employee(id: int, db: Session = Depends(get_db)):
     db.delete(employee)
     db.commit()
     return {"Message": "Employee Record Deleted"}
+
+@app.put("/employees/{id}", response_model=EmployeeRead)
+def update_employee(id: int, employee_data: EmployeeAdd, db: Session = Depends(get_db)):
+    employee = db.scalar(select(Employee).where(Employee.id == id))
+    if not employee:
+        raise HTTPException(status_code=404, detail="Employee not found")
+
+    employee.name = employee_data.name
+    employee.department = employee_data.department
+    employee.salary = employee_data.salary
+
+    db.commit()
+    db.refresh(employee)
+    return employee
+
+@app.patch("/employees/{id}")
+def partial_update_employee(id: int, employee_data: EmployeeUpdate, db: Session = Depends(get_db)):
+    employee = db.scalar(select(Employee).where(Employee.id==id))
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detials = "User not found"
+        )
+    update_data = employee_data.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(employee, key, value)
+        db.commit()
+        db.refresh(employee)
+    return employee
 
