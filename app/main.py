@@ -4,10 +4,9 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import models
 from app.database import Base, engine, get_db
 from app.models import Employee
-from app.schemas import EmployeeRead
+from app.schemas import EmployeeRead, EmployeeAdd
 
 Base.metadata.create_all(bind=engine)
 
@@ -31,3 +30,20 @@ def get_employee_by_id(employee_id: int, db: Session = Depends(get_db)):
             detail="Employee with this ID dosent exists"
         )
     return employee
+
+@app.get("/employees/department/{department}", response_model=list[EmployeeRead])
+def get_employees_by_department(department: str, db: Session = Depends(get_db)):
+    employee = db.scalars(select(Employee).where(Employee.department==department)).all()
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detail="Department not found"
+        )
+    return employee
+
+@app.post("/employees",response_model=EmployeeRead, status_code=201)
+def add_employee(employee: EmployeeAdd, db: Session = Depends(get_db)):
+    new_employee = Employee(**employee.model_dump())
+    db.add(new_employee)
+    db.commit()
+    db.refresh(new_employee)
