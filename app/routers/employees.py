@@ -8,23 +8,25 @@ from app.schemas import EmployeeAdd, EmployeeRead, EmployeeUpdate
 
 router = APIRouter(prefix="/employees", tags=["Employees"])
 
+
 @router.get("/", response_model=list[EmployeeRead])
-def get_Employees(page: int = 1, limit: int=10,department: str|None = None ,db: Session =  Depends(get_db)):
-    offset = (page-1)*limit
+def get_employees(page: int = 1, limit: int = 10, department: str | None = None, db: Session = Depends(get_db)):
+    offset = (page - 1) * limit
     stmt = select(Employee)
     if department:
-        stmt = stmt.where(Employee.department==department)
-    stmt = stmt = stmt.order_by(Employee.id).offset(offset).limit(limit)           # ✅
-    return  db.scalars(stmt).all()
+        stmt = stmt.where(Employee.department == department)
+    stmt = stmt.order_by(Employee.id).offset(offset).limit(limit)
+    return db.scalars(stmt).all()
+
+def get_employee_or_404(employee_id: int, db: Session):
+    employee = db.scalar(select(Employee).where(Employee.id == employee_id))
+    if not employee:
+        raise HTTPException(status_code=404, detail="Employee not found")
+    return employee
 
 @router.get("/{employee_id}", response_model=EmployeeRead)
 def get_employee_by_id(employee_id: int, db: Session = Depends(get_db)):
-    employee = db.scalar(select(Employee).where(Employee.id == employee_id))
-    if not employee:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee with this ID dosent exists"
-        )
+    employee = get_employee_or_404(employee_id, db)
     return employee
 
 @router.post("/",response_model=EmployeeRead, status_code=201)
@@ -37,21 +39,14 @@ def add_employee(employee: EmployeeAdd, db: Session = Depends(get_db)):
 
 @router.delete("/{id}")
 def delete_employee(id: int, db: Session = Depends(get_db)):
-    employee = db.scalar(select(Employee).where(Employee.id ==  id))
-    if not employee:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee not Found"
-        )
+    employee = get_employee_or_404(id, db)
     db.delete(employee)
     db.commit()
     return {"Message": "Employee Record Deleted"}
 
 @router.put("/{id}", response_model=EmployeeRead)
 def update_employee(id: int, employee_data: EmployeeAdd, db: Session = Depends(get_db)):
-    employee = db.scalar(select(Employee).where(Employee.id == id))
-    if not employee:
-        raise HTTPException(status_code=404, detail="Employee not found")
+    employee = get_employee_or_404(id, db)
 
     employee.name = employee_data.name
     employee.department = employee_data.department
@@ -63,12 +58,7 @@ def update_employee(id: int, employee_data: EmployeeAdd, db: Session = Depends(g
 
 @router.patch("/{id}", response_model=EmployeeRead)
 def partial_update_employee(id: int, employee_data: EmployeeUpdate, db: Session = Depends(get_db)):
-    employee = db.scalar(select(Employee).where(Employee.id==id))
-    if not employee:
-        raise HTTPException(
-            status_code=404,
-            detail = "User not found"
-        )
+    employee = get_employee_or_404(id, db)
     update_data = employee_data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(employee, key, value)
