@@ -25,3 +25,10 @@ class EmployeeUpdate(BaseModel):
     name: str | None = Field(None, min_length=4, max_length=100)
     department: str|None = Field(None, min_length=1, max_length=100)
     salary: int|None
+
+class DepartmentAdd(BaseModel):
+    name: str = Field(min_length=3, max_length=50)
+
+class DepartmentRead(BaseModel):
+    id: int
+    name: str

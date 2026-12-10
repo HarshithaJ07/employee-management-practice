@@ -1,19 +1,17 @@
 
 
-from fastapi import Depends, FastAPI, HTTPException
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
+from fastapi import Depends, FastAPI
 
 from app.database import Base, engine, get_db
-from app.models import Employee
-from app.routers import employees
-from app.schemas import EmployeeRead, EmployeeAdd, EmployeeUpdate
+from app.routers import employees, departments
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Employee API")
 
 app.include_router(employees.router)
+
+app.include_router(departments.router)
 
 @app.get("/")
 def root():
