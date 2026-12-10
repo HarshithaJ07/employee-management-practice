@@ -3,7 +3,7 @@ from typing import Literal
 
 class EmployeeAdd(BaseModel):
     name: str = Field(min_length=4,max_length=100)
-    department: Literal["IT", "HR", "Finance", "Sales"] | None = None
+    department_id: int | None = None
     salary: int | None = Field(None)
 
     @field_validator("name")
@@ -18,12 +18,12 @@ class EmployeeAdd(BaseModel):
 class EmployeeRead(BaseModel):
     id: int
     name: str
-    department: str
+    department_id: int | None = None
     salary: int | None
 
 class EmployeeUpdate(BaseModel):
     name: str | None = Field(None, min_length=4, max_length=100)
-    department: str|None = Field(None, min_length=1, max_length=100)
+    department_id: int | None = None
     salary: int|None
 
 class DepartmentAdd(BaseModel):

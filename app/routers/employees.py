@@ -10,11 +10,11 @@ router = APIRouter(prefix="/employees", tags=["Employees"])
 
 
 @router.get("/", response_model=list[EmployeeRead])
-def get_employees(page: int = 1, limit: int = 10, department: str | None = None, db: Session = Depends(get_db)):
+def get_employees(page: int = 1, limit: int = 10, department_id: int | None = None, db: Session = Depends(get_db)):
     offset = (page - 1) * limit
     stmt = select(Employee)
-    if department:
-        stmt = stmt.where(Employee.department == department)
+    if department_id:
+        stmt = stmt.where(Employee.department_id == department_id)
     stmt = stmt.order_by(Employee.id).offset(offset).limit(limit)
     return db.scalars(stmt).all()
 
@@ -49,7 +49,7 @@ def update_employee(id: int, employee_data: EmployeeAdd, db: Session = Depends(g
     employee = get_employee_or_404(id, db)
 
     employee.name = employee_data.name
-    employee.department = employee_data.department
+    employee.department_id = employee_data.department_id
     employee.salary = employee_data.salary
 
     db.commit()
