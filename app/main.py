@@ -17,9 +17,13 @@ def root():
     return {"Message": "Employee API"}
 
 @app.get("/employees", response_model=list[EmployeeRead])
-def get_Employees(db: Session =  Depends(get_db)):
-    employee = db.scalars(select(Employee)).all()
-    return employee
+def get_Employees(page: int = 1, limit: int=10,department: str|None = None ,db: Session =  Depends(get_db)):
+    offset = (page-1)*limit
+    stmt = select(Employee)
+    if department:
+        stmt = stmt.where(Employee.department==department)
+    stmt = stmt = stmt.order_by(Employee.id).offset(offset).limit(limit)           # ✅
+    return  db.scalars(stmt).all()
 
 @app.get("/employees/{employee_id}", response_model=EmployeeRead)
 def get_employee_by_id(employee_id: int, db: Session = Depends(get_db)):
@@ -47,6 +51,7 @@ def add_employee(employee: EmployeeAdd, db: Session = Depends(get_db)):
     db.add(new_employee)
     db.commit()
     db.refresh(new_employee)
+    return new_employee
 
 @app.delete("/employees/{id}", status_code=204)
 def delete_employee(id: int, db: Session = Depends(get_db)):
@@ -74,18 +79,17 @@ def update_employee(id: int, employee_data: EmployeeAdd, db: Session = Depends(g
     db.refresh(employee)
     return employee
 
-@app.patch("/employees/{id}")
+@app.patch("/employees/{id}", response_model=EmployeeRead)
 def partial_update_employee(id: int, employee_data: EmployeeUpdate, db: Session = Depends(get_db)):
     employee = db.scalar(select(Employee).where(Employee.id==id))
     if not employee:
         raise HTTPException(
             status_code=404,
-            detials = "User not found"
+            detail = "User not found"
         )
     update_data = employee_data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(employee, key, value)
-        db.commit()
-        db.refresh(employee)
+    db.commit()
+    db.refresh(employee)
     return employee
-
