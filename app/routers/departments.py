@@ -1,11 +1,11 @@
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Department
-from app.schemas import DepartmentRead, DepartmentAdd
+from app.schemas import DepartmentRead, DepartmentAdd, EmployeeRead
 
 
 router = APIRouter(prefix="/departments", tags=["Department"])
@@ -22,3 +22,10 @@ def add_employee(department: DepartmentAdd, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_department)
     return new_department
+
+@router.get("/{department_id}/employees", response_model=list[EmployeeRead])
+def get_department_employees(department_id: int, db: Session = Depends(get_db)):
+    department = db.scalar(select(Department).where(Department.id == department_id))
+    if not department:
+        raise HTTPException(status_code=404, detail="Department not found")
+    return department.id
