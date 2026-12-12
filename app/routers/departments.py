@@ -28,4 +28,4 @@ def get_department_employees(department_id: int, db: Session = Depends(get_db)):
     department = db.scalar(select(Department).where(Department.id == department_id))
     if not department:
         raise HTTPException(status_code=404, detail="Department not found")
-    return department.id
+    return department.employees

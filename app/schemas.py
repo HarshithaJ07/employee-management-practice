@@ -1,10 +1,11 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from typing import Literal
 
 class EmployeeAdd(BaseModel):
     name: str = Field(min_length=4,max_length=100)
     department_id: int | None = None
     salary: int | None = Field(None)
+    email: EmailStr | None = None
 
     @field_validator("name")
     @classmethod
@@ -20,11 +21,13 @@ class EmployeeRead(BaseModel):
     name: str
     department_id: int | None = None
     salary: int | None
+    email: EmailStr | None = None
 
 class EmployeeUpdate(BaseModel):
     name: str | None = Field(None, min_length=4, max_length=100)
     department_id: int | None = None
     salary: int|None
+    email: EmailStr | None = None
 
 class DepartmentAdd(BaseModel):
     name: str = Field(min_length=3, max_length=50)
@@ -32,3 +35,14 @@ class DepartmentAdd(BaseModel):
 class DepartmentRead(BaseModel):
     id: int
     name: str
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str =  Field(min_length = 10)
+
+class UserRead(BaseModel):
+    id: int
+    email: EmailStr
+    role: str
+
+model_config = ConfigDict(from_attributes=True)
